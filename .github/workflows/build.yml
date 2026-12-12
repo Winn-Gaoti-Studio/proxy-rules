@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The merge queue needs the required build job for each merge group.
+  merge_group:
   schedule:
     # 05:30 Beijing time.
     - cron: "30 21 * * *"
