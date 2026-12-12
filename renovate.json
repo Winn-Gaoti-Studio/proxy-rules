@@ -4,13 +4,67 @@
     "config:recommended",
     "helpers:pinGitHubActionDigests"
   ],
+  "dependencyDashboard": true,
+  "timezone": "Asia/Shanghai",
+  "schedule": [
+    "* 6-9 * * 1"
+  ],
+  "prConcurrentLimit": 5,
+  "assignees": [
+    "Gaotity"
+  ],
+  "assignAutomerge": true,
+  "semanticCommits": "enabled",
+  "platformCommit": "enabled",
   "nix": {
     "enabled": true
   },
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": [
-      "before 6am on monday"
-    ]
-  }
+      "* 6-9 * * 1"
+    ],
+    "automerge": false
+  },
+  "packageRules": [
+    {
+      "description": "Group GitHub Actions updates",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "groupName": "GitHub Actions",
+      "groupSingleUpdates": true,
+      "semanticCommitType": "ci"
+    },
+    {
+      "description": "Merge first-party actions/* updates that are not major after 7 days and CI; third-party actions and major updates wait for a person",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "actions/**"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pinDigest"
+      ],
+      "groupName": "GitHub first-party Actions",
+      "minimumReleaseAge": "7 days",
+      "automerge": true,
+      "platformAutomerge": true,
+      "automergeType": "pr",
+      "automergeStrategy": "squash"
+    },
+    {
+      "description": "Put updates of Nix flake inputs in one group and wait for a person",
+      "matchManagers": [
+        "nix"
+      ],
+      "groupName": "Nix flake inputs",
+      "semanticCommitType": "chore",
+      "automerge": false
+    }
+  ]
 }
