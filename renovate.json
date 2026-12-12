@@ -1,16 +1,35 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended",
-    "helpers:pinGitHubActionDigests"
-  ],
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "dependencyDashboard": true,
+  "timezone": "Asia/Shanghai",
+  "schedule": ["* 6-9 * * 1"],
+  "prConcurrentLimit": 5,
+  "assignees": ["Gaotity"],
+  "semanticCommits": "enabled",
+  "platformCommit": "enabled",
   "nix": {
     "enabled": true
   },
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": [
-      "before 6am on monday"
-    ]
-  }
+    "schedule": ["* 6-9 * * 1"],
+    "automerge": false
+  },
+  "packageRules": [
+    {
+      "description": "Group GitHub Actions updates",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions",
+      "groupSingleUpdates": true,
+      "semanticCommitType": "ci"
+    },
+    {
+      "description": "Put updates of Nix flake inputs in one group and wait for a person",
+      "matchManagers": ["nix"],
+      "groupName": "Nix flake inputs",
+      "semanticCommitType": "chore",
+      "automerge": false
+    }
+  ]
 }
