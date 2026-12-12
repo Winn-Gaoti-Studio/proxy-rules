@@ -78,6 +78,13 @@ sing-box://import-remote-profile?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2FWinn-
 
 The same file is also in each release as `sfa-bootstrap.json`.
 
+The two types of files use different URLs:
+
+- The workflow makes the rule sets each day. A release keeps these files out of the Git history and keeps old
+  versions. A client downloads the rule sets through its proxy.
+- The bootstrap profile is a source file that changes rarely. A device downloads it before it has a proxy, thus it
+  uses jsDelivr. After a change to `bootstrap/` on `main`, the workflow tells jsDelivr to refresh its copy.
+
 The bootstrap profile sends `ts.net` names and Tailscale addresses through Tailscale. All other traffic connects
 directly. SFA keeps the Tailscale login of the device for all profiles. The full profile must also contain a
 Tailscale endpoint. If it does not, SFA cannot update the full profile while the full profile runs.

@@ -85,3 +85,20 @@ jobs:
             --notes "Rule sets from commit $GITHUB_SHA." --latest
           gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq ".[$KEEP:][].tagName" |
             xargs -r -n 1 gh release delete --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
+
+  # jsDelivr keeps a copy of a file on a branch for up to 12 hours. Refresh the copy after a change.
+  refresh-cdn:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Refresh the jsDelivr copy of each changed bootstrap profile
+        run: |
+          git diff --name-only HEAD~1 HEAD -- bootstrap/ | while read -r path; do
+            echo "Refresh $path"
+            curl -fsS "https://purge.jsdelivr.net/gh/$GITHUB_REPOSITORY@main/$path"
+            echo
+          done
