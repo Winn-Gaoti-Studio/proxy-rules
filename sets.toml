@@ -1,0 +1,102 @@
+# Rule sets in match order. Clients must refer to the sets in this order.
+# A local set reads rules/<name>.list. An upstream set reads lists from meta-rules-dat.
+# The policy value is a suggestion for clients. The script does not use it.
+# "before" names sets that must come later. The upstream google list contains YouTube, and the upstream
+# microsoft list contains GitHub. A later set with these lists can never match their domains.
+
+[[set]]
+name = "ads"
+policy = "REJECT"
+
+[[set]]
+name = "ai-openai"
+policy = "AI"
+
+[[set]]
+name = "ai-anthropic"
+policy = "AI"
+
+[[set]]
+name = "ai-google"
+before = ["google"]
+policy = "AI"
+
+[[set]]
+name = "ai-xai"
+policy = "AI"
+
+[[set]]
+name = "ai-cursor"
+policy = "AI"
+
+[[set]]
+name = "ai-t3"
+policy = "AI"
+
+[[set]]
+name = "region-us"
+policy = "US"
+
+[[set]]
+name = "images"
+policy = "Images"
+
+[[set]]
+name = "streaming"
+before = ["google"]
+policy = "Streaming"
+geosite = ["youtube", "netflix", "disney", "hbo", "spotify", "twitch", "tiktok"]
+
+[[set]]
+name = "telegram"
+policy = "Telegram"
+geosite = ["telegram"]
+geoip = ["telegram"]
+
+[[set]]
+name = "dev"
+before = ["microsoft"]
+policy = "Proxy"
+geosite = ["github"]
+
+[[set]]
+name = "google"
+policy = "Proxy"
+geosite = ["google"]
+
+[[set]]
+name = "proxy"
+policy = "Proxy"
+
+[[set]]
+name = "alipay-intl"
+before = ["cn-direct"]
+policy = "Proxy"
+
+[[set]]
+name = "cn-direct"
+policy = "DIRECT"
+
+[[set]]
+name = "apple"
+policy = "Apple"
+geosite = ["apple"]
+
+[[set]]
+name = "microsoft"
+policy = "DIRECT"
+geosite = ["microsoft"]
+
+# Surge does not use this set: a list of this size uses too much memory on iOS. Surge uses GEOIP,CN.
+[[set]]
+name = "cn"
+policy = "DIRECT"
+geosite = ["cn"]
+geoip = ["cn"]
+surge = false
+
+# An aggregate set is the union of other sets. It has no position in the match order.
+[[aggregate]]
+name = "ai"
+policy = "AI"
+members = ["ai-openai", "ai-anthropic", "ai-google", "ai-xai", "ai-cursor", "ai-t3"]

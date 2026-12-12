@@ -1,0 +1,14 @@
+# Mainland services that must connect directly.
+DOMAIN-SUFFIX,cn
+DOMAIN-SUFFIX,alipay.com
+DOMAIN-SUFFIX,amap.com
+DOMAIN-SUFFIX,bilibili.com
+DOMAIN-SUFFIX,bilivideo.com
+DOMAIN-SUFFIX,qq.com
+DOMAIN-SUFFIX,ele.me
+DOMAIN-SUFFIX,taobao.com
+DOMAIN-SUFFIX,alicdn.com
+DOMAIN-SUFFIX,elemecdn.com
+DOMAIN-SUFFIX,mmstat.com
+# Alibaba apps connect to HTTPDNS addresses without SNI. GeoIP data marks this range as HK.
+IP-CIDR,114.112.208.0/20

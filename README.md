@@ -101,3 +101,8 @@ To add a rule set:
 1. Write `rules/<set>.list`, or add the upstream lists to the set in `sets.toml`.
 2. Add the set to `sets.toml` at its position in the match order.
 3. Add the set to the table in this file.
+
+## License
+
+This repository uses the [GPL-3.0](LICENSE) license. The upstream lists come from meta-rules-dat (GPL-3.0) and
+domain-list-community (MIT).

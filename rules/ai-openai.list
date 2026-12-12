@@ -1,0 +1,9 @@
+# OpenAI and ChatGPT first-party domains.
+DOMAIN-SUFFIX,openai.com
+DOMAIN-SUFFIX,chatgpt.com
+DOMAIN-SUFFIX,oaistatic.com
+DOMAIN-SUFFIX,oaiusercontent.com
+DOMAIN-SUFFIX,oaistatsig.com
+DOMAIN,cdn.openaimerge.com
+# The ChatGPT voice host. The generic LiveKit hosts serve other products too.
+DOMAIN,chatgpt.livekit.cloud
