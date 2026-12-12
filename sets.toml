@@ -45,7 +45,7 @@ policy = "Images"
 name = "streaming"
 before = ["google"]
 policy = "Streaming"
-geosite = ["youtube", "netflix", "disney", "hbo", "spotify", "twitch", "tiktok"]
+geosite = ["youtube", "netflix", "disney", "hbo", "primevideo", "spotify", "twitch", "tiktok"]
 
 [[set]]
 name = "telegram"
