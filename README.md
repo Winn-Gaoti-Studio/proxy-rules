@@ -53,6 +53,35 @@ These order rules are important:
 
 Surge has no `cn` file. A list of this size uses too much memory on iOS. In Surge, use `GEOIP,CN,DIRECT`.
 
+## SFA bootstrap profile
+
+`bootstrap/sfa-bootstrap.json` connects sing-box for Android (SFA) to a Tailscale network. It contains no secret,
+no device name, and no tailnet name. Use it on a device that has no profile, for example after a new installation. Then
+get your full profile through the tailnet.
+
+![QR code that imports the bootstrap profile](docs/sfa-bootstrap-qr.png)
+
+1. Install SFA.
+2. In SFA, scan the QR code. SFA adds a remote profile with the name `tailscale-bootstrap`.
+3. Start the profile.
+4. Open the log of SFA, and open the Tailscale login URL in it.
+5. Sign in to Tailscale. If your tailnet requires device approval, approve the device in the admin console.
+6. Add your full profile with its tailnet URL, for example `https://<service>.<tailnet>.ts.net/<file>.json`.
+7. Start the full profile. Keep the bootstrap profile for a later recovery.
+
+The QR code contains this link. The jsDelivr URL is the first choice, because direct access to GitHub downloads is
+not stable in some regions:
+
+```text
+sing-box://import-remote-profile?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2FWinn-Gaoti-Studio%2Fproxy-rules%40main%2Fbootstrap%2Fsfa-bootstrap.json#tailscale-bootstrap
+```
+
+The same file is also in each release as `sfa-bootstrap.json`.
+
+The bootstrap profile sends `ts.net` names and Tailscale addresses through Tailscale. All other traffic connects
+directly. SFA keeps the Tailscale login of the device for all profiles. The full profile must also contain a
+Tailscale endpoint. If it does not, SFA cannot update the full profile while the full profile runs.
+
 ## Sources
 
 - Local sets: the `rules/<set>.list` files in this repository.
@@ -83,6 +112,7 @@ The build stops and makes no release when one of these conditions occurs:
 - An upstream list is empty, or it has more than 30% fewer entries than in the previous release.
 - A file of the previous release is missing. A client that refers to a missing file gets an error.
 - The order in `sets.toml` does not obey a `before` constraint.
+- `sing-box check` does not accept a profile in `bootstrap/`.
 - An earlier set matches an entry of a local set before that local set. Thus that entry can never match.
 
 If the build stops, the previous release stays the newest release. Clients continue to use its files.

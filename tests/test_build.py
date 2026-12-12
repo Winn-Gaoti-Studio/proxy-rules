@@ -173,6 +173,24 @@ class BuildTest(unittest.TestCase):
                     target = out if number == 0 else Path(directory) / f"out{number}"
                     build.build(root, target, previous, build.Upstream(upstream))
 
+    def test_bootstrap(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "repo"
+            (root / "rules").mkdir(parents=True)
+            (root / "bootstrap").mkdir()
+            (root / "sets.toml").write_text('[[set]]\nname = "one"\n', encoding="utf-8")
+            (root / "rules" / "one.list").write_text("DOMAIN,one.example\n", encoding="utf-8")
+            shutil.copy(ROOT / "bootstrap" / "sfa-bootstrap.json", root / "bootstrap")
+            out = Path(directory) / "out"
+            build.build(root, out, {}, build.Upstream(Path(directory)))
+            self.assertEqual((out / "sfa-bootstrap.json").read_bytes(),
+                             (ROOT / "bootstrap" / "sfa-bootstrap.json").read_bytes())
+            self.assertIn("sfa-bootstrap.json", json.loads((out / "counts.json").read_text())["files"])
+
+            (root / "bootstrap" / "bad.json").write_text('{"outbounds": [{"type": "unknown"}]}', encoding="utf-8")
+            with self.assertRaises(build.BuildError):
+                build.build(root, Path(directory) / "out2", {}, build.Upstream(Path(directory)))
+
     @staticmethod
     def mrs_text(path, behavior):
         with tempfile.TemporaryDirectory() as directory:

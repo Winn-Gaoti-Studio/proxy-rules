@@ -7,7 +7,10 @@ The script stops with an error when:
 - an upstream list has much fewer entries than in the previous release;
 - the order of sets.toml does not obey a "before" constraint;
 - an earlier set hides an entry of a local set;
-- a file of the previous release is missing.
+- a file of the previous release is missing;
+- sing-box does not accept a bootstrap profile.
+
+The script also copies each profile of bootstrap/ to the release files.
 """
 
 from __future__ import annotations
@@ -337,6 +340,17 @@ def write_outputs(rule_set: RuleSet, out: Path, work: Path) -> None:
     run(["sing-box", "rule-set", "compile", "--output", str(out / f"{name}.srs"), str(source)])
 
 
+def copy_bootstrap(directory: Path, out: Path) -> None:
+    """Copy each bootstrap profile to the release files after sing-box accepts it."""
+    if not directory.is_dir():
+        return
+    for path in sorted(directory.glob("*.json")):
+        if (out / path.name).exists():
+            raise BuildError(f"{path} has the same name as a rule set file")
+        run(["sing-box", "check", "-c", str(path)])
+        (out / path.name).write_bytes(path.read_bytes())
+
+
 def notes(ordered: list[RuleSet], aggregates: list[RuleSet]) -> str:
     lines = ["| Set | Source | Domains | Suffixes | CIDRs |", "| --- | --- | ---: | ---: | ---: |"]
     for rule_set in ordered + aggregates:
@@ -360,6 +374,7 @@ def build(root: Path, out: Path, previous: dict, upstream: Upstream, max_drop: f
     with tempfile.TemporaryDirectory() as work:
         for rule_set in ordered + aggregates:
             write_outputs(rule_set, out, Path(work))
+    copy_bootstrap(root / "bootstrap", out)
     files = sorted(path.name for path in out.iterdir())
     missing = sorted(set(previous.get("files", [])) - set(files))
     if missing:
