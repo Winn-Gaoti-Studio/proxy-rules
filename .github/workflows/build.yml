@@ -1,0 +1,77 @@
+name: Build rule sets
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # 05:30 Beijing time.
+    - cron: "30 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+
+      - name: Do the tests
+        run: nix flake check -L
+
+      - name: Get the files of the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir previous
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern counts.json --pattern SHA256SUMS \
+            --dir previous || echo "There is no release."
+
+      - name: Build
+        run: >
+          nix develop --command python3 -I tools/build.py
+          --out dist --previous previous/counts.json --notes notes.md
+
+      - name: Show the counts
+        run: cat notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist
+
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+
+      - name: Publish a release if the files changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP: "10"
+        run: |
+          mkdir previous
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --dir previous || true
+          if cmp -s dist/SHA256SUMS previous/SHA256SUMS; then
+            echo "The files are the same as in the latest release."
+            exit 0
+          fi
+          tag="$(date -u +%Y%m%d-%H%M%S)"
+          gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --title "$tag" \
+            --notes "Rule sets from commit $GITHUB_SHA." --latest
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq ".[$KEEP:][].tagName" |
+            xargs -r -n 1 gh release delete --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes

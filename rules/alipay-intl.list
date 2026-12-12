@@ -1,0 +1,6 @@
+# Alipay international gateways and Alipay+. This set must come before cn-direct.
+DOMAIN,global.alipay.com
+DOMAIN,globalmapi.alipay.com
+DOMAIN,mapi-hk.alipay.com
+DOMAIN,intlmapi.alipay.com
+DOMAIN-SUFFIX,alipayplus.com

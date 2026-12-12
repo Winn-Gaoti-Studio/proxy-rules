@@ -1,0 +1,9 @@
+# Overseas services that the upstream sets do not cover.
+DOMAIN-SUFFIX,linkedin.com
+DOMAIN-SUFFIX,licdn.com
+DOMAIN-SUFFIX,lnkd.in
+DOMAIN-SUFFIX,slack.com
+DOMAIN-SUFFIX,slack-edge.com
+DOMAIN-SUFFIX,atlassian.com
+DOMAIN-SUFFIX,kraken.com
+DOMAIN-SUFFIX,wikipedia.org
